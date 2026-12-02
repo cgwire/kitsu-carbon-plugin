@@ -10,10 +10,9 @@ Run:
 """
 from zou.utils.test_helpers import ApiDBTestCase
 
-from sqlalchemy.orm.attributes import flag_modified
 
 from zou.app.models.person import Person
-from zou.app.services import tasks_service
+from zou.app.services import time_spents_service
 
 from carbon.models import CarbonFactor
 
@@ -65,13 +64,7 @@ class CarbonResourcesTestCase(ApiDBTestCase):
         CarbonFactor.commit()
 
     def _set_person_country(self, person_id, country_code):
-        person = Person.get(person_id)
-        if person:
-            if person.data is None:
-                person.data = {}
-            person.data["country"] = country_code
-            flag_modified(person, "data")
-            Person.commit()
+        Person.get(person_id).update({"country": country_code})
 
 
 class CarbonFactorsResourceTestCase(CarbonResourcesTestCase):
@@ -152,7 +145,7 @@ class CarbonFactorsResourceTestCase(CarbonResourcesTestCase):
 class SequenceFootprintResourceTestCase(CarbonResourcesTestCase):
 
     def test_get_sequence_footprint(self):
-        tasks_service.create_or_update_time_spent(
+        time_spents_service.create_or_update_time_spent(
             self.shot_task.id,
             self.person.id,
             "2024-01-15",
@@ -184,7 +177,7 @@ class SequenceFootprintResourceTestCase(CarbonResourcesTestCase):
 class AssetFootprintResourceTestCase(CarbonResourcesTestCase):
 
     def test_get_asset_footprint(self):
-        tasks_service.create_or_update_time_spent(
+        time_spents_service.create_or_update_time_spent(
             self.task.id,
             self.person.id,
             "2024-01-15",
@@ -205,7 +198,7 @@ class AssetFootprintResourceTestCase(CarbonResourcesTestCase):
 class SummaryFootprintResourceTestCase(CarbonResourcesTestCase):
 
     def test_get_summary(self):
-        tasks_service.create_or_update_time_spent(
+        time_spents_service.create_or_update_time_spent(
             self.task.id,
             self.person.id,
             "2024-01-15",

@@ -10,10 +10,9 @@ Run:
 """
 from zou.utils.test_helpers import ApiDBTestCase
 
-from sqlalchemy.orm.attributes import flag_modified
 
 from zou.app.models.person import Person
-from zou.app.services import tasks_service
+from zou.app.services import time_spents_service
 
 from carbon.models import CarbonFactor
 from carbon import services
@@ -67,16 +66,10 @@ class CarbonServicesTestCase(ApiDBTestCase):
         CarbonFactor.commit()
 
     def _set_person_country(self, person_id, country_code):
-        person = Person.get(person_id)
-        if person:
-            if person.data is None:
-                person.data = {}
-            person.data["country"] = country_code
-            flag_modified(person, "data")
-            Person.commit()
+        Person.get(person_id).update({"country": country_code})
 
     def _create_time_spent(self, task_id, person_id, date, duration):
-        return tasks_service.create_or_update_time_spent(
+        return time_spents_service.create_or_update_time_spent(
             task_id, person_id, date, duration
         )
 
